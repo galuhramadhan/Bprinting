@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <style>
+    body {
+      background-color: #0047bb;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .login-box {
+      background: white;
+      border-radius: 12px;
+      padding: 40px 30px;
+      width: 300px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      background: #0047bb;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #003a99;
+    }
+
+    .alert {
+      color: red;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .success {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h2>🔐 Login</h2>
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <div id="alert" class="alert"></div>
+    <button onclick="login()">Masuk</button>
+  </div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxuZeqWPHWOP1-B-wYn7jSBK9J5FNdwdRPYmKPQyp8Yl9yHS-PVrTVetwgN5BCSQxJWmQ/exec";
+
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const alertBox = document.getElementById("alert");
+      alertBox.textContent = "";
+      alertBox.classList.remove("success");
+
+      // Validasi input kosong
+      if (!username) {
+        alertBox.textContent = "⚠️ Username harus diisi.";
+        return;
+      }
+      if (!password) {
+        alertBox.textContent = "⚠️ Password harus diisi.";
+        return;
+      }
+
+      // Kirim ke Google Script
+      try {
+        const response = await fetch(scriptURL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+        if (result.status) {
+          alertBox.textContent = "✅ " + result.message;
+          alertBox.classList.add("success");
+          // redirect misal ke dashboard.html
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 1000);
+        } else {
+          alertBox.textContent = "⚠️ " + result.message;
+        }
+      } catch (error) {
+        alertBox.textContent = "❌ Terjadi kesalahan koneksi.";
+      }
+    }
+  </script>
+</body>
+</html>
